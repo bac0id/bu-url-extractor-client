@@ -4,6 +4,14 @@ Python client for [URL Extractor provided by Browser Use](https://browser-use.co
 
 ## Quick Start
 
+### Install
+
+```shell
+uv add bu-url-extractor-client
+```
+
+### Script Example
+
 ```python
 import asyncio
 
