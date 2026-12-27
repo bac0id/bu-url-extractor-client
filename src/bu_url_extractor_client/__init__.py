@@ -30,15 +30,24 @@ class URLExtractorResponse(BaseModel):
         False,
         description="True if the link list was cut off (e.g. max-links limit hit).",
     )
-    final_url: HttpUrl = Field(
-        ...,
+    final_url: HttpUrl | None = Field(
+        None,
         alias="finalUrl",
-        description="The URL actually fetched after any redirects.",
+        description="The URL actually fetched after any redirects. Present on success only.",
     )
-    mode: Literal["http", "browser"] = Field(
-        ...,
-        description="Echoes the fetch strategy used by the server.",
+    mode: Literal["http", "browser"] | None = Field(
+        None,
+        description="Echoes the fetch strategy used by the server. Present on success only.",
     )
+
+    error: str | None = Field(
+        None,
+        description="Error message.",
+    )
+
+    @property
+    def is_error(self) -> bool:
+        return self.error is not None
 
 
 class URLExtractorClient:
@@ -55,5 +64,4 @@ class URLExtractorClient:
     ) -> URLExtractorResponse:
         req_json = {"url": url, "mode": mode}
         resp = await self.client.post(self.path, json=req_json)
-        resp.raise_for_status()
         return URLExtractorResponse.model_validate(resp.json())
